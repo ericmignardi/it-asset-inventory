@@ -81,16 +81,16 @@ Step-by-step build plan. **You do every configuration step yourself**; the Power
 
 Do these in this order, because later items need the earlier ones.
 
-- [ ] **Companies:** `Bayview Precision Fabrication Ltd.`
-- [ ] **Locations:** `Office`, `Shop Floor`, `Shipping Dock`, `Server Room` (address: Hamilton, ON, Canada; currency CAD)
-- [ ] **Departments:** Office, Production, Shipping, Management, IT (managers optional)
-- [ ] **Suppliers:** `Steeltown Computer Supply` (PCs and laptops) and `Lakeshore Office Systems` (copier lease, the vendor from BAY-007)
-- [ ] **Manufacturers:** Dell, Lenovo, Samsung, Zebra, Canon, VMware
-- [ ] **Categories (type Asset):** Desktop, Laptop, Tablet, Server, Label Printer, Multifunction Printer. **(type License):** Software
-- [ ] **Status labels:** keep or create `Ready to Deploy` (deployable), `Deployed` (deployable), `In Repair` (pending), `Lost/Stolen` (undeployable), `Retired` (archived)
-- [ ] **Depreciation:** `Computers 3 years` (36 months)
-- [ ] **Custom fields** (Admin → Custom Fields): create a fieldset **`Computer Inventory`** with text fields `CPU`, `RAM (GB)`, `Disk (GB)`, `Free disk (GB)`, `OS`, `OS build`, `IP address`, `Last boot`, `Last inventory`. Write down each field's **DB column name** (looks like `_snipeit_cpu_1`) in `config/BayviewInventory.config.psd1`. The script needs them.
-- [ ] **Asset models** (category, manufacturer, depreciation, and fieldset `Computer Inventory` for computers):
+- [x] **Companies:** `Bayview Precision Fabrication Ltd.`
+- [x] **Locations:** `Office`, `Shop Floor`, `Shipping Dock`, `Server Room` (address: Hamilton, ON, Canada; currency CAD)
+- [x] **Departments:** Office, Production, Shipping, Management, IT (managers optional)
+- [x] **Suppliers:** `Steeltown Computer Supply` (PCs and laptops) and `Lakeshore Office Systems` (copier lease, the vendor from BAY-007)
+- [x] **Manufacturers:** Dell, Lenovo, Samsung, Zebra, Canon, VMware
+- [x] **Categories (type Asset):** Desktop, Laptop, Tablet, Server, Label Printer, Multifunction Printer. **(type License):** Software
+- [x] **Status labels:** keep or create `Ready to Deploy` (deployable), `Deployed` (deployable), `In Repair` (pending), `Lost/Stolen` (undeployable), `Retired` (archived)
+- [x] **Depreciation:** `Computers 3 years` (36 months)
+- [x] **Custom fields** (Admin → Custom Fields): create a fieldset **`Computer Inventory`** with text fields `CPU`, `RAM (GB)`, `Disk (GB)`, `Free disk (GB)`, `OS`, `OS build`, `IP address`, `Last boot`, `Last inventory`. Write down each field's **DB column name** (looks like `_snipeit_cpu_1`) in `config/BayviewInventory.config.psd1`. The script needs them.
+- [x] **Asset models** (category, manufacturer, depreciation, and fieldset `Computer Inventory` for computers):
 
 | Model                        | Category              | Manufacturer | Fieldset           |
 | ---------------------------- | --------------------- | ------------ | ------------------ |
@@ -107,7 +107,7 @@ Do these in this order, because later items need the earlier ones.
 \* One model for both VMs is fine; set its category to Desktop. Write down the **model ID** and the **status label IDs** (hover the edit link or open the item: the ID is in the URL) in the config file.
 
 - 📸 `p2-01-locations.png` · `p2-02-models.png` · `p2-03-custom-fields.png`
-- [ ] `git push`
+- [x] `git push`
 
 ---
 

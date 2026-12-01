@@ -15,22 +15,22 @@
         BaseUrl = 'http://10.10.10.1:8081'
 
         # IDs from Snipe-IT (fill in after Phase 2)
-        DefaultModelId    = 0     # 'VMware Virtual Platform'
-        DefaultStatusId   = 0     # 'Deployed'
-        DefaultCompanyId  = 0     # 'Bayview Precision Fabrication Ltd.'
-        DefaultLocationId = 0     # 'Server Room'
+        DefaultModelId    = 9     # 'VMware Virtual Platform'
+        DefaultStatusId   = 5     # 'Deployed'
+        DefaultCompanyId  = 1     # 'Bayview Precision Fabrication Ltd.'
+        DefaultLocationId = 4     # 'Server Room'
 
         # Custom field DB column names from Admin -> Custom Fields (e.g. '_snipeit_cpu_1')
         Fields = @{
-            CPU           = '_snipeit_cpu_X'
-            RamGB         = '_snipeit_ram_gb_X'
-            DiskGB        = '_snipeit_disk_gb_X'
-            FreeDiskGB    = '_snipeit_free_disk_gb_X'
-            OS            = '_snipeit_os_X'
-            OSBuild       = '_snipeit_os_build_X'
-            IPAddress     = '_snipeit_ip_address_X'
-            LastBoot      = '_snipeit_last_boot_X'
-            LastInventory = '_snipeit_last_inventory_X'
+            CPU           = '_snipeit_cpu_2'
+            RamGB         = '_snipeit_ram_gb_3'
+            DiskGB        = '_snipeit_disk_gb_4'
+            FreeDiskGB    = '_snipeit_free_disk_gb_5'
+            OS            = '_snipeit_os_6'
+            OSBuild       = '_snipeit_os_build_7'
+            IPAddress     = '_snipeit_ip_address_8'
+            LastBoot      = '_snipeit_last_boot_9'
+            LastInventory = '_snipeit_last_inventory_10'
         }
     }
 }

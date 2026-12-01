@@ -146,17 +146,17 @@ Do these in this order, because later items need the earlier ones.
 
 **This is the only phase that changes the core lab**, and it only _adds_ a GPO.
 
-- [ ] Shut down both VMs → snapshots **`DC01-pre-assets`** and **`CLIENT01-pre-assets`** (delete any non-`lab-complete` snapshot first to stay at 2)
-- [ ] On DC01: Group Policy Management → create **`BAY-C-WinRM`**, link it to `Bayview\Computers\Workstations`
+- [x] Shut down both VMs → snapshots **`DC01-pre-assets`** and **`CLIENT01-pre-assets`** (delete any non-`lab-complete` snapshot first to stay at 2)
+- [x] On DC01: Group Policy Management → create **`BAY-C-WinRM`**, link it to `Bayview\Computers\Workstations`
   - Computer Config → Policies → Admin Templates → Windows Components → Windows Remote Management (WinRM) → WinRM Service → **Allow remote server management through WinRM** → Enabled → IPv4 filter **`10.10.10.10`** (only DC01), IPv6 filter blank
   - Computer Config → Policies → Windows Settings → Security Settings → System Services → **Windows Remote Management (WS-Management)** → Automatic
   - Computer Config → Policies → Windows Settings → Security Settings → Windows Defender Firewall with Advanced Security → Inbound Rules → New → **Predefined: Windows Remote Management** → keep the **Domain** profile rule only → Allow → then open the rule → Scope → Remote IP **`10.10.10.10`**
-- [ ] On CLIENT01: `gpupdate /force`, then restart
+- [x] On CLIENT01: `gpupdate /force`, then restart
 - ✔ On DC01: `Test-WSMan CLIENT01` returns a response
 - ✔ On DC01: `Invoke-Command -ComputerName CLIENT01 -ScriptBlock { hostname }` returns `CLIENT01`
 - ✔ On DC01: `Get-CimInstance Win32_BIOS -ComputerName CLIENT01` shows a serial starting `VMware-`
 - 📸 `p4-01-gpo-winrm.png` · `p4-02-test-wsman.png`
-- [ ] `git push`
+- [x] `git push`
 
 > **Interview point:** why limit WinRM to one management IP? (Least privilege: attackers love remote management.) Why port 5985 is HTTP but still encrypted inside a domain (Kerberos encrypts the WinRM session)?
 

@@ -67,7 +67,7 @@ Step-by-step build plan. **You do every configuration step yourself**; the Power
 
 - [x] Pre-flight check: everything green except email warnings (no mail server, expected). Screenshot it.
 - [x] Create the first admin: username **`snipeadmin`**, your name, `snipeadmin@bayview.internal`, a strong password. This is the break-glass admin.
-- [x] Site settings: Site name `Bayview Assets` · Default currency `CAD` · Email domain `bayview.internal` · Username format **first initial + last name** (`jsmith`) · Email format **first initial + last name**
+- [x] Site settings: Site name `Bayview Assets` · Default currency `CAD` · Email domain `bayview.internal` · Username format **first initial + last name** (`jsmith`) · Email format **first initial + last name**. Newer versions don't ask for these in the wizard: set them in **Admin → Settings → General** (and Localization for currency).
 - [x] **Admin → Settings → Asset Tags:** auto-increment **on**, prefix **`BPF-`**, zero-fill **4** digits
 - ✔ The dashboard loads
 - 📸 `p1-01-preflight.png` · `p1-02-dashboard.png`
@@ -83,12 +83,12 @@ Do these in this order, because later items need the earlier ones.
 
 - [x] **Companies:** `Bayview Precision Fabrication Ltd.`
 - [x] **Locations:** `Office`, `Shop Floor`, `Shipping Dock`, `Server Room` (address: Hamilton, ON, Canada; currency CAD)
-- [x] **Departments:** Office, Production, Shipping, Management, IT (managers optional)
+- [x] **Departments:** Office, Production, Shipping & Receiving, Management, IT (managers optional). The names must match the AD `Department` values exactly (AD's user templates use `Shipping & Receiving`).
 - [x] **Suppliers:** `Steeltown Computer Supply` (PCs and laptops) and `Lakeshore Office Systems` (copier lease, the vendor from BAY-007)
 - [x] **Manufacturers:** Dell, Lenovo, Samsung, Zebra, Canon, VMware
 - [x] **Categories (type Asset):** Desktop, Laptop, Tablet, Server, Label Printer, Multifunction Printer. **(type License):** Software
 - [x] **Status labels:** keep or create `Ready to Deploy` (deployable), `Deployed` (deployable), `In Repair` (pending), `Lost/Stolen` (undeployable), `Retired` (archived)
-- [x] **Depreciation:** `Computers 3 years` (36 months)
+- [x] **Depreciation:** `Computers 3 years` (36 months, floor value `0`, type Amount)
 - [x] **Custom fields** (Admin → Custom Fields): create a fieldset **`Computer Inventory`** with text fields `CPU`, `RAM (GB)`, `Disk (GB)`, `Free disk (GB)`, `OS`, `OS build`, `IP address`, `Last boot`, `Last inventory`. Write down each field's **DB column name** (looks like `_snipeit_cpu_1`) in `config/BayviewInventory.config.psd1`. The script needs them.
 - [x] **Asset models** (category, manufacturer, depreciation, and fieldset `Computer Inventory` for computers):
 
@@ -116,25 +116,45 @@ Do these in this order, because later items need the earlier ones.
 ### 3.1 Staff from Active Directory (on DC01)
 
 - [x] Shared folder so DC01 can read this repo: DC01 **VM → Settings → Options → Shared Folders → Always enabled → Add** → this folder, name `ait`, **Read-only** ✓
-- [x] On DC01 as `adm-emignardi`, export the staff list:
+- [x] On DC01 as `adm-emignardi`, **check the source data first**:
+  ```powershell
+  Get-ADUser -Filter * -SearchBase "OU=Users,OU=Bayview,DC=bayview,DC=internal" -Properties mail,department,title |
+    Format-Table SamAccountName, GivenName, Surname, mail, Department, Title -AutoSize
+  ```
+  Look for: the usernames the asset CSV checks out to (`schen`, `pnair`, `kwalsh`, `mkowalski`, `tbergeron`, plus `drossi` for a license), departments that match Phase 2 exactly, and `_tmpl-*` template accounts (they must not be imported). Fix differences in AD, not in the export.
+  > Found in this lab: Tom's department was `Shipping` while the template and Jordan used `Shipping & Receiving` (fixed with `Set-ADUser tbergeron -Department 'Shipping & Receiving'`), Jordan had no title, and one template's logon name was `-tmpl-production` (hyphen) instead of `_tmpl-production`, which slipped past the filter. Also check that the templates are disabled: `Get-ADUser -Filter "SamAccountName -like '_tmpl*'" | ft SamAccountName, Enabled`.
+- [x] Export the staff list (the folder must exist first, because `Export-Csv` won't create it):
   ```powershell
   New-Item C:\BayviewInventory -ItemType Directory -Force
   Get-ADUser -Filter * -SearchBase "OU=Users,OU=Bayview,DC=bayview,DC=internal" -Properties mail,department,title |
+    Where-Object { $_.SamAccountName -notlike '_tmpl*' } |
     Select-Object @{n='First Name';e={$_.GivenName}}, @{n='Last Name';e={$_.Surname}},
                   @{n='Username';e={$_.SamAccountName}}, @{n='Email';e={$_.mail}},
                   @{n='Department';e={$_.Department}}, @{n='Job Title';e={$_.Title}} |
     Export-Csv C:\BayviewInventory\ad-users.csv -NoTypeInformation -Encoding UTF8
   ```
-- [x] Still on DC01, open Edge → `http://10.10.10.1:8081` → sign in as `snipeadmin` → **Import** → upload `C:\BayviewInventory\ad-users.csv` → type **Users** → map the columns → Import
-- ✔ **People** lists Karen, Sarah, Priya, Mike, Dan, Tom, Jordan (and Eric) with the right departments
+- [x] Still on DC01, open Edge → `http://10.10.10.1:8081` → sign in as `snipeadmin` → **Import** → upload `C:\BayviewInventory\ad-users.csv` → type **Users** → map the columns (`Job Title` → **Title**; the rest map by name) → Import
+- ✔ `Import-Csv C:\BayviewInventory\ad-users.csv | Format-Table` shows 8 rows and no templates before you upload
+- ✔ **People** lists Karen, Sarah, Priya, Mike, Dan, Tom, Jordan (and Eric) with the right departments and titles; **Departments** still has exactly 5
 - 📸 `p3-01-ad-export.png` · `p3-02-users-imported.png`
 
 > **Why export instead of LDAP sync?** Snipe-IT can sync users from AD over LDAP, but Server 2025 requires signed or encrypted LDAP, so it would need the lab CA trusted inside the container (as in Help Desk-in-a-Box Phase 6). That's a stretch goal; the CSV export gets the same result today.
 
 ### 3.2 The fleet (fictional records)
 
-- [x] **Import** → upload `\\vmware-host\Shared Folders\ait\samples\assets-import.csv` (or from the host browser) → type **Assets** → map the columns (Asset Tag, Item Name, Category, Model Name, Manufacturer, Serial, Status, Location, Purchase Date, Purchase Cost, Supplier, Warranty, Notes, Username = checkout) → Import
-- ✔ 12 assets `BPF-0001` to `BPF-0012`; office PCs checked out to Sarah and Priya, laptop to Karen, tablet to Mike, Shipping PC to Tom
+- [x] **Import** → upload `\\vmware-host\Shared Folders\ait\samples\assets-import.csv` (or from the host browser) → type **Assets** → map the columns → **Preview** → Import. Most map by name; these differ:
+
+  | CSV column      | Snipe-IT field                                                                                                       |
+  | --------------- | -------------------------------------------------------------------------------------------------------------------- |
+  | Item Name       | Asset Name                                                                                                           |
+  | Model Number    | Model No.                                                                                                            |
+  | Warranty Months | Warranty                                                                                                             |
+  | Username        | Checked Out to: Username                                                                                             |
+  | Notes           | **Asset Notes** (defaults to _Do Not Import_; not _Model Notes_, which would overwrite one note on the shared model) |
+
+- ✔ 12 assets `BPF-0001` to `BPF-0012`; office PCs checked out to Sarah and Priya, laptop to Karen, tablet to Mike, Shipping PC to Tom; shared kiosks, label printer and copier deployed but not checked out
+- ✔ No new categories, models, manufacturers, locations or suppliers were created (the importer creates any name it doesn't recognise)
+- ✔ **Admin → Settings → Asset Tags:** next auto-increment is `13`, so Phase 6's first new asset gets `BPF-0013`. Recent versions advance it on import; if yours shows a lower number, set it to 13.
 - [x] Open one asset and check its history shows the import and check-out
 - [x] **Licenses:** add `AutoCAD LT` (Software, 3 seats, fictional) and check out seats to `mkowalski` and `drossi`; add `7-Zip` (free, LGPL, 25 seats, deployed by GPO in BAY-008)
 - 📸 `p3-03-assets-list.png` · `p3-04-asset-history.png`
@@ -148,17 +168,20 @@ Do these in this order, because later items need the earlier ones.
 
 - [x] Shut down both VMs → snapshots **`DC01-pre-assets`** and **`CLIENT01-pre-assets`** (delete any non-`lab-complete` snapshot first to stay at 2)
 - [x] On DC01: Group Policy Management → create **`BAY-C-WinRM`**, link it to `Bayview\Computers\Workstations`
-  - Computer Config → Policies → Admin Templates → Windows Components → Windows Remote Management (WinRM) → WinRM Service → **Allow remote server management through WinRM** → Enabled → IPv4 filter **`10.10.10.10`** (only DC01), IPv6 filter blank
+  - Computer Config → Policies → Admin Templates → Windows Components → Windows Remote Management (WinRM) → WinRM Service → **Allow remote server management through WinRM** → Enabled → IPv4 filter **`*`**, IPv6 filter blank
+    > ⚠️ The IPv4 filter sets which of the **client's own** addresses WinRM listens on, **not** who may connect. Setting it to `10.10.10.10` (DC01's IP) leaves CLIENT01 with no listener (`winrm enumerate winrm/config/listener` shows `ListeningOn = null`; `winrm get winrm/config/service` shows the GPO filter). The "only DC01" restriction is the firewall rule's scope, next.
   - Computer Config → Policies → Windows Settings → Security Settings → System Services → **Windows Remote Management (WS-Management)** → Automatic
-  - Computer Config → Policies → Windows Settings → Security Settings → Windows Defender Firewall with Advanced Security → Inbound Rules → New → **Predefined: Windows Remote Management** → keep the **Domain** profile rule only → Allow → then open the rule → Scope → Remote IP **`10.10.10.10`**
-- [x] On CLIENT01: `gpupdate /force`, then restart
+  - Computer Config → Policies → Windows Settings → Security Settings → Windows Defender Firewall with Advanced Security → Inbound Rules → New → **Predefined: Windows Remote Management** → tick only the **Domain, Private** rule → Allow → then open the rule → Advanced → Profiles: **Domain** only → Scope → Remote IP **`10.10.10.10`** (this is what limits WinRM to DC01)
+- [x] Before linking, check `Get-ADComputer CLIENT01` is in `OU=Workstations` and `adm-emignardi` is in Domain Admins
+- [x] On CLIENT01: `gpupdate /force`, then restart; `gpresult /r /scope computer` lists `BAY-C-WinRM`
 - ✔ On DC01: `Test-WSMan CLIENT01` returns a response
 - ✔ On DC01: `Invoke-Command -ComputerName CLIENT01 -ScriptBlock { hostname }` returns `CLIENT01`
 - ✔ On DC01: `Get-CimInstance Win32_BIOS -ComputerName CLIENT01` shows a serial starting `VMware-`
-- 📸 `p4-01-gpo-winrm.png` · `p4-02-test-wsman.png`
+- ✔ **Restriction test** from the host: `Test-NetConnection <CLIENT01 IP> -Port 5985` returns `TcpTestSucceeded : False` (WinRM listens, but the firewall only admits DC01)
+- 📸 `p4-01-gpo-winrm.png` · `p4-02-test-wsman.png` · `p4-03-restriction-test.png`
 - [x] `git push`
 
-> **Interview point:** why limit WinRM to one management IP? (Least privilege: attackers love remote management.) Why port 5985 is HTTP but still encrypted inside a domain (Kerberos encrypts the WinRM session)?
+> **Interview point:** why limit WinRM to one management IP? (Least privilege: attackers love remote management.) Which control actually enforces it? (The firewall scope; the WinRM IPv4 filter only picks listen addresses.) Why port 5985 is HTTP but still encrypted inside a domain (Kerberos encrypts the WinRM session)?
 
 ---
 
@@ -166,15 +189,15 @@ Do these in this order, because later items need the earlier ones.
 
 Give Claude Code the kickoff prompt and ask for **Phase 5 only**.
 
-- [ ] Collects for each computer: name, serial, manufacturer, model, CPU, RAM (GB), disk size and free space (GB), OS and build, IP address, last boot time, and the time of the inventory
-- [ ] Gets the computer list from AD (`OU=Workstations` plus the Domain Controllers OU) or a `-ComputerName` list
-- [ ] Unreachable computers produce a row with `Status = Unreachable` instead of stopping the run
-- [ ] Exports CSV to `C:\BayviewInventory\inventory-<date>.csv`
+- [x] Collects for each computer: name, serial, manufacturer, model, CPU, RAM (GB), disk size and free space (GB), OS and build, IP address, last boot time, and the time of the inventory
+- [x] Gets the computer list from AD (`OU=Workstations` plus the Domain Controllers OU) or a `-ComputerName` list
+- [x] Unreachable computers produce a row with `Status = Unreachable` instead of stopping the run
+- [x] Exports CSV to `C:\BayviewInventory\inventory-<date>.csv`
 - ✔ Pester tests pass on the host (CIM cmdlets mocked)
-- ✔ On DC01 (copy code with `robocopy "\\vmware-host\Shared Folders\ait" C:\Tools\Inventory /MIR /XD .git screenshots`): `Get-BayviewInventory | Format-Table` shows DC01 and CLIENT01 with real values
+- ✔ On DC01 (copy code with `robocopy "\\vmware-host\Shared Folders\ait" C:\Tools\Inventory /MIR /XD .git screenshots /XF .env *.sql`): `Get-BayviewInventory | Format-Table` shows DC01 and CLIENT01 with real values
 - ✔ Shut CLIENT01 down and run it again: CLIENT01 shows `Unreachable`, DC01 still reported
 - 📸 `p5-01-inventory-table.png` · `p5-02-unreachable.png`
-- [ ] `git push`
+- [x] `git push`
 
 ---
 
@@ -225,4 +248,4 @@ Work through [TICKETS.md](TICKETS.md) in order. For each: log it in **osTicket**
 | Back up the database      | `docker compose exec db sh -c 'mariadb-dump -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction snipeit > /tmp/snipeit-backup.sql'` then `docker compose cp db:/tmp/snipeit-backup.sql .\snipeit-backup.sql` (dump inside the container, then copy it out, so PowerShell doesn't re-encode it; `*.sql` is ignored by Git) |
 | Test WinRM                | `Test-WSMan CLIENT01`                                                                                                                                                                                                                                                                                                       |
 | Ask a PC for its serial   | `Get-CimInstance Win32_BIOS -ComputerName CLIENT01 \| Select SerialNumber`                                                                                                                                                                                                                                                  |
-| Copy code to DC01         | `robocopy "\\vmware-host\Shared Folders\ait" C:\Tools\Inventory /MIR /XD .git screenshots`                                                                                                                                                                                                                                  |
+| Copy code to DC01         | `robocopy "\\vmware-host\Shared Folders\ait" C:\Tools\Inventory /MIR /XD .git screenshots /XF .env *.sql`                                                                                                                                                                                                                                  |

@@ -5,3 +5,5 @@ docker-compose.yml text eol=lf
 *.psm1 text eol=crlf
 *.psd1 text eol=crlf
 *.csv  text eol=crlf
+docker-compose.override.yml text eol=lf
+*.php text eol=lf

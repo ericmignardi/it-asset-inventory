@@ -203,18 +203,18 @@ Give Claude Code the kickoff prompt and ask for **Phase 5 only**.
 
 ## Phase 6: Sync to Snipe-IT (`Sync-BayviewSnipeAsset`) · ~1 day
 
-- [ ] In Snipe-IT, create an **API user** `svc-inventory-api` (not an admin; give it permission to view, create and edit assets only) → sign in as it → profile → **Manage API Keys** → create a token named `DC01 inventory`
-- [ ] On DC01, save the token encrypted for your account only (DPAPI):
+- [x] In Snipe-IT, create an **API user** `svc-inventory-api` (not an admin; give it permission to view, create and edit assets only) → sign in as it → profile → **Manage API Keys** → create a token named `DC01 inventory`
+- [x] On DC01, save the token encrypted for your account only (DPAPI):
   ```powershell
   Read-Host "Snipe-IT API token" -AsSecureString | Export-Clixml C:\BayviewInventory\snipe-token.xml
   ```
   (Only `adm-emignardi` on DC01 can decrypt this file. Never paste the token into a script or the repo.)
-- [ ] Claude Code builds Phase 6: match each inventoried computer by **serial** (`/api/v1/hardware/byserial/{serial}`); update the custom fields if found; create the asset (model `VMware Virtual Platform`, status from config) if not; flag a name/serial conflict instead of creating a duplicate; `-WhatIf` support
+- [x] Claude Code builds Phase 6: match each inventoried computer by **serial** (`/api/v1/hardware/byserial/{serial}`); update the custom fields if found; create the asset (model `VMware Virtual Platform`, status from config) if not; flag a name/serial conflict instead of creating a duplicate; `-WhatIf` support
 - ✔ `Sync-BayviewSnipeAsset -WhatIf` lists the planned creates/updates and changes nothing in Snipe-IT
 - ✔ Real run: DC01 and CLIENT01 appear in Snipe-IT with CPU, RAM, disk, OS, IP and Last inventory filled in
 - ✔ Run it again: both **updated**, no duplicates
 - 📸 `p6-01-whatif.png` · `p6-02-assets-in-snipe.png` · `p6-03-custom-fields-filled.png`
-- [ ] `git push`
+- [x] `git push`
 
 ---
 
@@ -248,4 +248,4 @@ Work through [TICKETS.md](TICKETS.md) in order. For each: log it in **osTicket**
 | Back up the database      | `docker compose exec db sh -c 'mariadb-dump -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction snipeit > /tmp/snipeit-backup.sql'` then `docker compose cp db:/tmp/snipeit-backup.sql .\snipeit-backup.sql` (dump inside the container, then copy it out, so PowerShell doesn't re-encode it; `*.sql` is ignored by Git) |
 | Test WinRM                | `Test-WSMan CLIENT01`                                                                                                                                                                                                                                                                                                       |
 | Ask a PC for its serial   | `Get-CimInstance Win32_BIOS -ComputerName CLIENT01 \| Select SerialNumber`                                                                                                                                                                                                                                                  |
-| Copy code to DC01         | `robocopy "\\vmware-host\Shared Folders\ait" C:\Tools\Inventory /MIR /XD .git screenshots /XF .env *.sql`                                                                                                                                                                                                                                  |
+| Copy code to DC01         | `robocopy "\\vmware-host\Shared Folders\ait" C:\Tools\Inventory /MIR /XD .git screenshots /XF .env *.sql`                                                                                                                                                                                                                   |

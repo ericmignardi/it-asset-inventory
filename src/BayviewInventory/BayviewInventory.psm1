@@ -16,4 +16,4 @@ foreach ($folder in @('Private', 'Public')) {
     }
 }
 
-Export-ModuleMember -Function 'Get-BayviewInventory'
+Export-ModuleMember -Function 'Get-BayviewInventory', 'Sync-BayviewSnipeAsset'

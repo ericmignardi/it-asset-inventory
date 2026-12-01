@@ -1,0 +1,17 @@
+# LOCAL HOTFIX for a Snipe-IT v8.8.4 bug. Docker Compose loads this file automatically
+# on top of docker-compose.yml.
+#
+# Bug: RejectMcpOnlyTokensOnRestApi checks $client->personal_access_client, a column that
+# Laravel Passport 13 removed, so EVERY personal API token is rejected with HTTP 403
+# "This OAuth token is scoped for MCP use only and cannot be used against the REST API."
+# Fix: patches/RejectMcpOnlyTokensOnRestApi.php changes that one line to
+# $client->hasGrantType('personal_access'). Mounted read-only over the original file.
+#
+# Only valid for APP_VERSION=v8.8.4 (pinned in .env).
+# BEFORE UPGRADING SNIPE-IT: delete this file, upgrade, then test the API. If the bug is
+# fixed upstream, also delete patches/. If not, re-copy the new version's file and re-apply.
+
+services:
+  app:
+    volumes:
+      - ./patches/RejectMcpOnlyTokensOnRestApi.php:/var/www/html/app/Http/Middleware/RejectMcpOnlyTokensOnRestApi.php:ro

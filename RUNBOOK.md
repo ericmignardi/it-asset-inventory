@@ -115,8 +115,8 @@ Do these in this order, because later items need the earlier ones.
 
 ### 3.1 Staff from Active Directory (on DC01)
 
-- [ ] Shared folder so DC01 can read this repo: DC01 **VM → Settings → Options → Shared Folders → Always enabled → Add** → this folder, name `ait`, **Read-only** ✓
-- [ ] On DC01 as `adm-emignardi`, export the staff list:
+- [x] Shared folder so DC01 can read this repo: DC01 **VM → Settings → Options → Shared Folders → Always enabled → Add** → this folder, name `ait`, **Read-only** ✓
+- [x] On DC01 as `adm-emignardi`, export the staff list:
   ```powershell
   New-Item C:\BayviewInventory -ItemType Directory -Force
   Get-ADUser -Filter * -SearchBase "OU=Users,OU=Bayview,DC=bayview,DC=internal" -Properties mail,department,title |
@@ -125,7 +125,7 @@ Do these in this order, because later items need the earlier ones.
                   @{n='Department';e={$_.Department}}, @{n='Job Title';e={$_.Title}} |
     Export-Csv C:\BayviewInventory\ad-users.csv -NoTypeInformation -Encoding UTF8
   ```
-- [ ] Still on DC01, open Edge → `http://10.10.10.1:8081` → sign in as `snipeadmin` → **Import** → upload `C:\BayviewInventory\ad-users.csv` → type **Users** → map the columns → Import
+- [x] Still on DC01, open Edge → `http://10.10.10.1:8081` → sign in as `snipeadmin` → **Import** → upload `C:\BayviewInventory\ad-users.csv` → type **Users** → map the columns → Import
 - ✔ **People** lists Karen, Sarah, Priya, Mike, Dan, Tom, Jordan (and Eric) with the right departments
 - 📸 `p3-01-ad-export.png` · `p3-02-users-imported.png`
 
@@ -133,12 +133,12 @@ Do these in this order, because later items need the earlier ones.
 
 ### 3.2 The fleet (fictional records)
 
-- [ ] **Import** → upload `\\vmware-host\Shared Folders\ait\samples\assets-import.csv` (or from the host browser) → type **Assets** → map the columns (Asset Tag, Item Name, Category, Model Name, Manufacturer, Serial, Status, Location, Purchase Date, Purchase Cost, Supplier, Warranty, Notes, Username = checkout) → Import
+- [x] **Import** → upload `\\vmware-host\Shared Folders\ait\samples\assets-import.csv` (or from the host browser) → type **Assets** → map the columns (Asset Tag, Item Name, Category, Model Name, Manufacturer, Serial, Status, Location, Purchase Date, Purchase Cost, Supplier, Warranty, Notes, Username = checkout) → Import
 - ✔ 12 assets `BPF-0001` to `BPF-0012`; office PCs checked out to Sarah and Priya, laptop to Karen, tablet to Mike, Shipping PC to Tom
-- [ ] Open one asset and check its history shows the import and check-out
-- [ ] **Licenses:** add `AutoCAD LT` (Software, 3 seats, fictional) and check out seats to `mkowalski` and `drossi`; add `7-Zip` (free, LGPL, 25 seats, deployed by GPO in BAY-008)
+- [x] Open one asset and check its history shows the import and check-out
+- [x] **Licenses:** add `AutoCAD LT` (Software, 3 seats, fictional) and check out seats to `mkowalski` and `drossi`; add `7-Zip` (free, LGPL, 25 seats, deployed by GPO in BAY-008)
 - 📸 `p3-03-assets-list.png` · `p3-04-asset-history.png`
-- [ ] `git push`
+- [x] `git push`
 
 ---
 

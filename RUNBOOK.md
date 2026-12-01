@@ -46,32 +46,32 @@ Step-by-step build plan. **You do every configuration step yourself**; the Power
 
 ### 1.1 Configure and start the stack (host, in this folder)
 
-- [ ] `copy .env.example .env`, then set `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` to two strong passwords (save them in your password manager)
-- [ ] Generate the encryption key (this downloads the image the first time):
+- [x] `copy .env.example .env`, then set `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` to two strong passwords (save them in your password manager)
+- [x] Generate the encryption key (this downloads the image the first time):
   ```powershell
   docker compose run --rm app php artisan key:generate --show
   ```
   Copy the whole output, including `base64:`, into `APP_KEY=` in `.env`. **Back it up in your password manager.** Without it, encrypted data in the database can't be read.
-- [ ] `docker compose up -d`
+- [x] `docker compose up -d`
 - ✔ `docker compose ps` shows `db` **healthy** and `app` **running**
 - ✔ `docker compose logs app` ends without errors (the first start runs database migrations and takes a minute or two)
 - If it says **`cannot assign requested address`**: the VMnet8 adapter isn't up. Check `ipconfig` shows `10.10.10.1`, then `docker compose up -d` again.
 
 ### 1.2 Firewall: let the lab VMs reach Snipe-IT
 
-- [ ] On the host: Windows Defender Firewall → Advanced → **Inbound Rules → New Rule** → Port → TCP **8081** → Allow → all profiles → name `Lab Snipe-IT 8081` → open the rule → **Scope → Remote IP: `10.10.10.0/24`** only (same pattern as the osTicket rule)
+- [x] On the host: Windows Defender Firewall → Advanced → **Inbound Rules → New Rule** → Port → TCP **8081** → Allow → all profiles → name `Lab Snipe-IT 8081` → open the rule → **Scope → Remote IP: `10.10.10.0/24`** only (same pattern as the osTicket rule)
 - ✔ From DC01's browser, `http://10.10.10.1:8081` loads
 - ✔ **Security check:** from your phone on home Wi-Fi, `http://<laptop's Wi-Fi IP>:8081` does **not** load
 
 ### 1.3 Setup wizard (host browser → `http://10.10.10.1:8081`)
 
-- [ ] Pre-flight check: everything green except email warnings (no mail server, expected). Screenshot it.
-- [ ] Create the first admin: username **`snipeadmin`**, your name, `snipeadmin@bayview.internal`, a strong password. This is the break-glass admin.
-- [ ] Site settings: Site name `Bayview Assets` · Default currency `CAD` · Email domain `bayview.internal` · Username format **first initial + last name** (`jsmith`) · Email format **first initial + last name**
-- [ ] **Admin → Settings → Asset Tags:** auto-increment **on**, prefix **`BPF-`**, zero-fill **4** digits
+- [x] Pre-flight check: everything green except email warnings (no mail server, expected). Screenshot it.
+- [x] Create the first admin: username **`snipeadmin`**, your name, `snipeadmin@bayview.internal`, a strong password. This is the break-glass admin.
+- [x] Site settings: Site name `Bayview Assets` · Default currency `CAD` · Email domain `bayview.internal` · Username format **first initial + last name** (`jsmith`) · Email format **first initial + last name**
+- [x] **Admin → Settings → Asset Tags:** auto-increment **on**, prefix **`BPF-`**, zero-fill **4** digits
 - ✔ The dashboard loads
 - 📸 `p1-01-preflight.png` · `p1-02-dashboard.png`
-- [ ] `git push`
+- [x] `git push`
 
 > Menu names change between Snipe-IT versions. If something isn't where this says, screenshot what you see and match by meaning.
 

@@ -203,16 +203,47 @@ Give Claude Code the kickoff prompt and ask for **Phase 5 only**.
 
 ## Phase 6: Sync to Snipe-IT (`Sync-BayviewSnipeAsset`) · ~1 day
 
-- [x] In Snipe-IT, create an **API user** `svc-inventory-api` (not an admin; give it permission to view, create and edit assets only) → sign in as it → profile → **Manage API Keys** → create a token named `DC01 inventory`
-- [x] On DC01, save the token encrypted for your account only (DPAPI):
+- [x] In Snipe-IT, create an **API user** `svc-inventory-api`: login enabled, company Bayview, department IT. Permissions: Super User and Admin **deny**; Assets **View, Create, Edit** grant (everything else denied); **Self → Create API Keys** grant (so it can make its own token)
+- [x] Sign in **as the service account** (private window) → profile → **Manage API Keys** → create a token named `DC01 inventory`, copy it (shown only once). A token always acts with the permissions of the user who created it, so never create it as `snipeadmin`.
+- [x] On DC01 as `adm-emignardi`, save the token encrypted for that account only (DPAPI), straight from the clipboard, then wipe the clipboard:
+
   ```powershell
-  Read-Host "Snipe-IT API token" -AsSecureString | Export-Clixml C:\BayviewInventory\snipe-token.xml
+  (Get-Clipboard -Raw).Trim() | ConvertTo-SecureString -AsPlainText -Force | Export-Clixml C:\BayviewInventory\snipe-token.xml
+  Set-Clipboard -Value ' '
   ```
-  (Only `adm-emignardi` on DC01 can decrypt this file. Never paste the token into a script or the repo.)
+
+  > ⚠️ Don't use `Read-Host -AsSecureString` and Ctrl+V: in the Windows PowerShell console, Ctrl+V types one control character instead of pasting, and the asterisks hide it. That's what happened here (the saved token was 1 character long). Also clear the host's clipboard history (Win+V).
+
+  (Only `adm-emignardi` on DC01 can decrypt this file. Never paste the token into a script, a chat or the repo.)
+
+- ✔ **Check the token before relying on it** (prints only a length, a username and a count):
+  ```powershell
+  (Import-Clixml C:\BayviewInventory\snipe-token.xml).Length      # ~1000+, not 1
+  $token = [pscredential]::new('x', (Import-Clixml C:\BayviewInventory\snipe-token.xml)).GetNetworkCredential().Password
+  $h = @{ Authorization = "Bearer $token"; Accept = 'application/json' }
+  (Invoke-RestMethod 'http://10.10.10.1:8081/api/v1/users/me' -Headers $h).username        # svc-inventory-api
+  (Invoke-RestMethod 'http://10.10.10.1:8081/api/v1/hardware?limit=1' -Headers $h).total   # 12
+  Remove-Variable token, h
+  ```
+  401 = bad or truncated token · 403 = token OK but not allowed (permissions, or the bug below)
+
+### Known issue: Snipe-IT v8.8.4 rejects every personal API token (403)
+
+- **Symptom:** every API call with a valid token returns **403**. Windows PowerShell 5.1 hides the response body; the real message is _"This OAuth token is scoped for MCP use only and cannot be used against the REST API."_
+- **Cause:** v8.8.4's new `RejectMcpOnlyTokensOnRestApi` middleware identifies personal tokens with `$client->personal_access_client`, a column Laravel Passport 13 removed, so the check is always false. (Confirmed in the container with `php artisan tinker`: `personal_access_client` is NULL, `hasGrantType('personal_access')` is true.) Permissions, token owner and token were all correct.
+- **Workaround (local hotfix):** [patches/RejectMcpOnlyTokensOnRestApi.php](patches/RejectMcpOnlyTokensOnRestApi.php) changes that one line to `$client->hasGrantType('personal_access')`, and [docker-compose.override.yml](docker-compose.override.yml) mounts it read-only over the original. Steps: back up the database → set `APP_VERSION=v8.8.4` in `.env` (so an upgrade can't mix new code with the old patched file) → `docker compose up -d` → confirm with `docker compose exec app grep -n "hasGrantType" /var/www/html/app/Http/Middleware/RejectMcpOnlyTokensOnRestApi.php` → re-run the token check above.
+- **Before upgrading Snipe-IT:** delete `docker-compose.override.yml`, upgrade, test the token. If it works, delete `patches/` too; if not, re-apply the fix to the new version's file.
+- Changing the token's scopes in the database does **not** work: Passport reads scopes from inside the signed token, not from the database.
 - [x] Claude Code builds Phase 6: match each inventoried computer by **serial** (`/api/v1/hardware/byserial/{serial}`); update the custom fields if found; create the asset (model `VMware Virtual Platform`, status from config) if not; flag a name/serial conflict instead of creating a duplicate; `-WhatIf` support
-- ✔ `Sync-BayviewSnipeAsset -WhatIf` lists the planned creates/updates and changes nothing in Snipe-IT
-- ✔ Real run: DC01 and CLIENT01 appear in Snipe-IT with CPU, RAM, disk, OS, IP and Last inventory filled in
-- ✔ Run it again: both **updated**, no duplicates
+- [x] On DC01: copy the code and load the module **in the same window** you'll run it from (`Import-Module` only lasts for that window):
+  ```powershell
+  robocopy "\\vmware-host\Shared Folders\ait" C:\Tools\Inventory /MIR /XD .git screenshots /XF .env *.sql
+  Import-Module C:\Tools\Inventory\src\BayviewInventory\BayviewInventory.psd1 -Force
+  Get-Command -Module BayviewInventory     # both Get-BayviewInventory and Sync-BayviewSnipeAsset
+  ```
+- ✔ `Get-BayviewInventory | Sync-BayviewSnipeAsset -WhatIf | Format-Table ComputerName, Action, Message -Wrap` lists the planned creates/updates and changes nothing in Snipe-IT (still 12 assets)
+- ✔ Real run (`Get-BayviewInventory | Sync-BayviewSnipeAsset | Format-Table ComputerName, Action, AssetTag, Message -Wrap`): CLIENT01 `BPF-0013` and DC01 `BPF-0014` **Created**, with CPU, RAM, disk, OS, IP, Last boot and Last inventory filled in
+- ✔ Run it again: both **Updated**, same tags, 14 assets, no duplicates. The asset history shows the changes made by `svc-inventory-api`.
 - 📸 `p6-01-whatif.png` · `p6-02-assets-in-snipe.png` · `p6-03-custom-fields-filled.png`
 - [x] `git push`
 
@@ -220,10 +251,10 @@ Give Claude Code the kickoff prompt and ask for **Phase 5 only**.
 
 ## Phase 7: Work the tickets · ~1 day
 
-Work through [TICKETS.md](TICKETS.md) in order. For each: log it in **osTicket** as the user, work it as `emignardi`, do the asset work in **Snipe-IT**, link the asset tag in the ticket and the ticket number in the asset's notes, then fill in the write-up.
+Work through the five core tickets in [TICKETS.md](TICKETS.md) in order (AST-001, 002, 003, 004, 006; AST-005, 007 and 008 are optional stretch tickets). For each: log it in **osTicket** as the user, work it as `emignardi` in osTicket, do the asset work in **Snipe-IT** (as `snipeadmin` in this lab), link the asset tag in the ticket and the ticket number in the asset's notes, then fill in the write-up.
 
 - 📸 At least 2 per ticket
-- [ ] Push after every 2–3 tickets
+- [x] Push after every 2–3 tickets
 
 ---
 

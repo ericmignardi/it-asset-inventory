@@ -2,7 +2,7 @@
 
 An IT asset management system for a small manufacturer: **Snipe-IT** in Docker tracks every computer, laptop, tablet and printer (who has it, where it is, warranty, status), and a **PowerShell inventory script** collects real hardware details from the domain's computers over CIM/WinRM and keeps Snipe-IT up to date through its REST API. It runs on the Bayview Precision Fabrication lab built in [Help Desk-in-a-Box](https://github.com/ericmignardi/helpdesk-in-a-box).
 
-> **Status:** 🚧 Planned. Build steps are in [RUNBOOK.md](RUNBOOK.md), asset tickets in [TICKETS.md](TICKETS.md), and the script brief for Claude Code in [KICKOFF-PROMPT.md](KICKOFF-PROMPT.md).
+> **Status:** 🚧 In progress: build complete (Phases 0–6), tickets underway. Build steps are in [RUNBOOK.md](RUNBOOK.md), asset tickets in [TICKETS.md](TICKETS.md), and the script brief for Claude Code in [KICKOFF-PROMPT.md](KICKOFF-PROMPT.md).
 > **Lab, not production:** evaluation licences, fictional company, fictional hardware records.
 
 ---
@@ -22,7 +22,7 @@ An IT asset management system for a small manufacturer: **Snipe-IT** in Docker t
 | Scripting | PowerShell module that collects hardware details with CIM (serial, CPU, RAM, disk, OS, uptime, IP) and exports CSV |
 | API integration | The same module creates or updates assets in Snipe-IT through its REST API (matched by serial number), with `-WhatIf` |
 | Containers | Snipe-IT + MariaDB with Docker Compose, listening only on the lab network |
-| Ticket work | 8 asset-related tickets: equipment for new hires, returns, slow PC, lost laptop, audit, licences, retirement |
+| Ticket work | 5 asset tickets: new-hire laptop, return at offboarding, slow PC diagnosed from inventory data, lost laptop, script-detected serial mismatch (plus 3 stretch tickets) |
 
 ## Topology
 
@@ -66,16 +66,15 @@ flowchart LR
 
 Full write-ups in [TICKETS.md](TICKETS.md).
 
-| # | Ticket | Skills |
-|---|---|---|
-| AST-001 | Laptop for a new hire | Check-out, asset labels, linking to the onboarding ticket |
-| AST-002 | Equipment return at offboarding | Check-in, data-wipe step, status change |
-| AST-003 | "My computer is really slow" | Using inventory data (RAM, disk, uptime) to diagnose |
-| AST-004 | Laptop left on the GO train | Lost/stolen process, account security, audit trail |
-| AST-005 | Manager wants a list of Production's equipment | Reports, warranty dates, export |
-| AST-006 | Inventory script found a mismatch | Data quality, serial-number matching, avoiding duplicates |
-| AST-007 | Retire an old PC | Disposal, data destruction record, AD clean-up |
-| AST-008 | One more CAD licence, please | Licence seats, compliance, purchase approval |
+| # | Ticket | Skills | Status |
+|---|---|---|---|
+| AST-001 | Laptop for a new hire | Check-out, asset labels, linking to the onboarding ticket | ✅ |
+| AST-002 | Equipment return at offboarding | Check-in, data-wipe step, status change | ✅ |
+| AST-003 | "My computer is really slow" | Using inventory data (RAM, disk, uptime) to diagnose | ✅ |
+| AST-004 | Laptop left on the GO train | Lost/stolen process, account security, audit trail | ✅ |
+| AST-006 | Inventory script found a mismatch | Data quality, serial-number matching, avoiding duplicates | ✅ |
+
+**Stretch tickets** (written, not yet worked): AST-005 Production equipment list (reports, warranty) · AST-007 Retire an old PC (disposal, data destruction) · AST-008 One more CAD licence (licence compliance).
 
 ## Screenshots
 
@@ -91,16 +90,20 @@ _To be written at the end of the project._
 - **VMware serial numbers** look like `VMware-56 4d ...`. Real hardware reports the manufacturer's serial, which is what makes serial matching reliable.
 - **No email:** Snipe-IT can email check-out receipts and EULAs, but the lab has no mail server.
 - **HTTP, not HTTPS,** on an isolated lab network. Production would put Snipe-IT behind HTTPS before sending API tokens over the network.
-- **AI assistance:** the inventory/sync PowerShell module and this documentation were built with Claude Code from my plan, and I reviewed and tested them. All Snipe-IT, Docker, GPO and WinRM configuration was done by hand following the runbook.
+- **Local hotfix for a Snipe-IT bug.** v8.8.4 rejects every personal API token with a 403 ("scoped for MCP use only") because a new check reads a database column that its login library (Laravel Passport 13) removed. I traced it inside the container and applied a one-line fix, mounted read-only through `docker-compose.override.yml`, with the version pinned to v8.8.4. It must be removed before upgrading; details in [RUNBOOK Phase 6](RUNBOOK.md#known-issue-snipe-it-v884-rejects-every-personal-api-token-403).
+- **Least-privilege API account.** The sync runs as `svc-inventory-api` (assets view/create/edit only), with its token DPAPI-encrypted on DC01 for one Windows account, so every change it makes is attributed to the service account in Snipe-IT's history.
+- **AI assistance:** the inventory/sync PowerShell module, the Snipe-IT hotfix and this documentation were built with Claude Code from my plan, and I reviewed and tested them. All Snipe-IT, Docker, GPO and WinRM configuration was done by hand following the runbook.
 
 ## Repo structure
 
 ```
 ├── README.md            ← you are here
 ├── RUNBOOK.md           ← step-by-step build plan with checkboxes
-├── TICKETS.md           ← 8 asset tickets and write-ups
+├── TICKETS.md           ← 5 asset tickets (+3 stretch) and write-ups
 ├── KICKOFF-PROMPT.md    ← brief for the PowerShell module (Claude Code)
 ├── docker-compose.yml   ← Snipe-IT + MariaDB
+├── docker-compose.override.yml ← mounts the v8.8.4 API hotfix (remove before upgrading)
+├── patches/             ← the one-line Snipe-IT hotfix
 ├── .env.example         ← copy to .env (never committed)
 ├── config/              ← script settings (Snipe-IT URL, model/status/field IDs)
 ├── samples/             ← fictional fleet CSV for import

@@ -1,0 +1,7 @@
+# Secrets and local-only files: never commit
+.env
+*.sql
+*token*.xml
+*.log
+TestResults/
+.vscode/

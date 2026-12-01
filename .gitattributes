@@ -1,0 +1,7 @@
+# Linux line endings for files Docker reads; Windows line endings for PowerShell
+docker-compose.yml text eol=lf
+.env.example       text eol=lf
+*.ps1  text eol=crlf
+*.psm1 text eol=crlf
+*.psd1 text eol=crlf
+*.csv  text eol=crlf

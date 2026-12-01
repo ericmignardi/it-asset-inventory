@@ -1,0 +1,13 @@
+Asset Tag,Item Name,Category,Model Name,Model Number,Manufacturer,Serial Number,Status,Location,Purchase Date,Purchase Cost,Supplier,Warranty Months,Username,Notes
+BPF-0001,OFF-PC01,Desktop,OptiPlex 7020 Micro,7020M,Dell,LAB-DL7020-0001,Deployed,Office,2024-03-12,1049.00,Steeltown Computer Supply,36,schen,Front office
+BPF-0002,OFF-PC02,Desktop,OptiPlex 7020 Micro,7020M,Dell,LAB-DL7020-0002,Deployed,Office,2024-03-12,1049.00,Steeltown Computer Supply,36,pnair,Accounts payable desk
+BPF-0003,MGT-LT01,Laptop,ThinkPad T14 Gen 5,21ML,Lenovo,LAB-LNT14-0003,Deployed,Office,2025-01-20,1689.00,Steeltown Computer Supply,36,kwalsh,General Manager's laptop
+BPF-0004,SHOP-PC01,Desktop,OptiPlex 7020 Tower,7020T,Dell,LAB-DL7020-0004,Deployed,Shop Floor,2024-06-03,1189.00,Steeltown Computer Supply,36,,Shared shop-floor kiosk (work orders)
+BPF-0005,SHOP-PC02,Desktop,OptiPlex 7020 Tower,7020T,Dell,LAB-DL7020-0005,Deployed,Shop Floor,2024-06-03,1189.00,Steeltown Computer Supply,36,,Shared shop-floor kiosk (drawings)
+BPF-0006,SHOP-TAB01,Tablet,Galaxy Tab Active5,SM-X306B,Samsung,LAB-SMTA5-0006,Deployed,Shop Floor,2025-04-08,749.00,Steeltown Computer Supply,24,mkowalski,Rugged tablet for floor checks
+BPF-0007,SHIP-PC01,Desktop,OptiPlex 7020 Micro,7020M,Dell,LAB-DL7020-0007,Deployed,Shipping Dock,2024-03-12,1049.00,Steeltown Computer Supply,36,tbergeron,Shipping office
+BPF-0008,SHIP-LBL01,Label Printer,ZD421,ZD4A042,Zebra,LAB-ZBZD4-0008,Deployed,Shipping Dock,2024-09-16,579.00,Steeltown Computer Supply,24,,Shipping labels
+BPF-0009,OFF-COPIER,Multifunction Printer,imageRUNNER ADVANCE DX C3926,C3926i,Canon,LAB-CNIRA-0009,Deployed,Office,2023-11-01,0.00,Lakeshore Office Systems,60,,Leased; service by Lakeshore (see BAY-007)
+BPF-0010,SPARE-LT01,Laptop,ThinkPad T14 Gen 5,21ML,Lenovo,LAB-LNT14-0010,Ready to Deploy,Office,2025-01-20,1689.00,Steeltown Computer Supply,36,,Spare laptop
+BPF-0011,SPARE-LT02,Laptop,ThinkPad E14 Gen 6,21M7,Lenovo,LAB-LNE14-0011,In Repair,Office,2024-10-07,1099.00,Steeltown Computer Supply,12,,Hinge cracked; waiting for part
+BPF-0012,OLD-PC09,Desktop,OptiPlex 7070 Micro,7070M,Dell,LAB-DL7070-0012,Ready to Deploy,Server Room,2019-05-14,989.00,Steeltown Computer Supply,36,,Old PC in storage; out of warranty

@@ -1,0 +1,45 @@
+# Bayview asset inventory: Snipe-IT (web) + MariaDB (database)
+# Based on Snipe-IT's official compose file, with the port bound to the lab adapter only.
+# Start:   docker compose up -d
+# Stop:    docker compose down          (keeps your data)
+# Logs:    docker compose logs -f app
+
+# A fixed project name keeps these containers and volumes separate from the
+# Help Desk-in-a-Box (osTicket) stack, whatever this folder is called.
+name: bayview-assets
+
+services:
+  app:
+    image: snipe/snipe-it:${APP_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Listen ONLY on the host's VMware lab adapter (VMnet8), not on home Wi-Fi.
+      # Port 8081 because osTicket already uses 8080.
+      - "${LAB_HOST_IP:?Set LAB_HOST_IP in .env}:8081:80"
+    env_file:
+      - .env
+    volumes:
+      - storage:/var/lib/snipeit
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env}
+      MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
+  storage:

@@ -260,12 +260,12 @@ Work through the five core tickets in [TICKETS.md](TICKETS.md) in order (AST-001
 
 ## Phase 8: Wrap up · ~0.5 day
 
-- [ ] Add your best 8–10 screenshots to the README
-- [ ] Write **Lessons learned**
-- [ ] README status → ✅ Complete
-- [ ] Snapshots: back to 2 per VM. Decide whether `*-pre-assets` or `*-lab-complete` stays.
-- [ ] Final `git push`, pin the repo
-- [ ] Tell Claude "IT Asset Inventory is finished" → final resume bullets + profile update
+- [x] Add your best 8–10 screenshots to the README
+- [x] Write **Lessons learned**
+- [x] README status → ✅ Complete
+- [x] Snapshots: back to 2 per VM. Decide whether `*-pre-assets` or `*-lab-complete` stays.
+- [x] Final `git push`, pin the repo
+- [x] Tell Claude "IT Asset Inventory is finished" → final resume bullets + profile update
 
 ---
 

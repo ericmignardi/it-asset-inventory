@@ -20,25 +20,25 @@ Step-by-step build plan. **You do every configuration step yourself**; the Power
 
 ### Lab values
 
-| Item | Value |
-|---|---|
-| Host VMnet8 IP | `10.10.10.1` |
-| osTicket (existing) | `http://10.10.10.1:8080` |
-| **Snipe-IT (new)** | **`http://10.10.10.1:8081`** |
-| DC01 / CLIENT01 | `10.10.10.10` / DHCP `.100–.199` |
-| Asset tag prefix | `BPF-` |
-| Compose project name | `bayview-assets` |
-| Inventory output on DC01 | `C:\BayviewInventory\` |
+| Item                     | Value                            |
+| ------------------------ | -------------------------------- |
+| Host VMnet8 IP           | `10.10.10.1`                     |
+| osTicket (existing)      | `http://10.10.10.1:8080`         |
+| **Snipe-IT (new)**       | **`http://10.10.10.1:8081`**     |
+| DC01 / CLIENT01          | `10.10.10.10` / DHCP `.100–.199` |
+| Asset tag prefix         | `BPF-`                           |
+| Compose project name     | `bayview-assets`                 |
+| Inventory output on DC01 | `C:\BayviewInventory\`           |
 
 ---
 
 ## Phase 0: Prep and repo · ~0.5 day
 
-- [ ] Write down your free disk space: `____ GB`
-- [ ] Create a **public** GitHub repo `it-asset-inventory`. `git init` here and add the remote.
-- [ ] First commit: `Initial plan and Snipe-IT stack`
-- [ ] Check Docker Desktop is running and the osTicket stack is healthy: in the Help Desk-in-a-Box folder, `docker compose ps`
-- [ ] `git push`
+- [x] Write down your free disk space: `117 GB`
+- [x] Create a **public** GitHub repo `it-asset-inventory`. `git init` here and add the remote.
+- [x] First commit: `Initial plan and Snipe-IT stack`
+- [x] Check Docker Desktop is running and the osTicket stack is healthy: in the Help Desk-in-a-Box folder, `docker compose ps`
+- [x] `git push`
 
 ---
 
@@ -92,17 +92,17 @@ Do these in this order, because later items need the earlier ones.
 - [ ] **Custom fields** (Admin → Custom Fields): create a fieldset **`Computer Inventory`** with text fields `CPU`, `RAM (GB)`, `Disk (GB)`, `Free disk (GB)`, `OS`, `OS build`, `IP address`, `Last boot`, `Last inventory`. Write down each field's **DB column name** (looks like `_snipeit_cpu_1`) in `config/BayviewInventory.config.psd1`. The script needs them.
 - [ ] **Asset models** (category, manufacturer, depreciation, and fieldset `Computer Inventory` for computers):
 
-| Model | Category | Manufacturer | Fieldset |
-|---|---|---|---|
-| OptiPlex 7020 Micro | Desktop | Dell | Computer Inventory |
-| OptiPlex 7020 Tower | Desktop | Dell | Computer Inventory |
-| OptiPlex 7070 Micro | Desktop | Dell | Computer Inventory |
-| ThinkPad T14 Gen 5 | Laptop | Lenovo | Computer Inventory |
-| ThinkPad E14 Gen 6 | Laptop | Lenovo | Computer Inventory |
-| Galaxy Tab Active5 | Tablet | Samsung | none |
-| ZD421 | Label Printer | Zebra | none |
-| imageRUNNER ADVANCE DX C3926 | Multifunction Printer | Canon | none |
-| VMware Virtual Platform | Server / Desktop* | VMware | Computer Inventory |
+| Model                        | Category              | Manufacturer | Fieldset           |
+| ---------------------------- | --------------------- | ------------ | ------------------ |
+| OptiPlex 7020 Micro          | Desktop               | Dell         | Computer Inventory |
+| OptiPlex 7020 Tower          | Desktop               | Dell         | Computer Inventory |
+| OptiPlex 7070 Micro          | Desktop               | Dell         | Computer Inventory |
+| ThinkPad T14 Gen 5           | Laptop                | Lenovo       | Computer Inventory |
+| ThinkPad E14 Gen 6           | Laptop                | Lenovo       | Computer Inventory |
+| Galaxy Tab Active5           | Tablet                | Samsung      | none               |
+| ZD421                        | Label Printer         | Zebra        | none               |
+| imageRUNNER ADVANCE DX C3926 | Multifunction Printer | Canon        | none               |
+| VMware Virtual Platform      | Server / Desktop\*    | VMware       | Computer Inventory |
 
 \* One model for both VMs is fine; set its category to Desktop. Write down the **model ID** and the **status label IDs** (hover the edit link or open the item: the ID is in the URL) in the config file.
 
@@ -144,7 +144,7 @@ Do these in this order, because later items need the earlier ones.
 
 ## Phase 4: Let DC01 manage CLIENT01 remotely (WinRM by GPO) · ~0.5 day
 
-**This is the only phase that changes the core lab**, and it only *adds* a GPO.
+**This is the only phase that changes the core lab**, and it only _adds_ a GPO.
 
 - [ ] Shut down both VMs → snapshots **`DC01-pre-assets`** and **`CLIENT01-pre-assets`** (delete any non-`lab-complete` snapshot first to stay at 2)
 - [ ] On DC01: Group Policy Management → create **`BAY-C-WinRM`**, link it to `Bayview\Computers\Workstations`
@@ -217,12 +217,12 @@ Work through [TICKETS.md](TICKETS.md) in order. For each: log it in **osTicket**
 
 ## Quick reference
 
-| Task | Command |
-|---|---|
-| Stack status / logs | `docker compose ps` · `docker compose logs -f app` |
-| Stop (keeps data) | `docker compose stop` or `docker compose down` |
-| ⚠️ Wipe all Snipe-IT data | `docker compose down -v` (**deletes the database; only to start over on purpose**) |
-| Back up the database | `docker compose exec db sh -c 'mariadb-dump -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction snipeit > /tmp/snipeit-backup.sql'` then `docker compose cp db:/tmp/snipeit-backup.sql .\snipeit-backup.sql` (dump inside the container, then copy it out, so PowerShell doesn't re-encode it; `*.sql` is ignored by Git) |
-| Test WinRM | `Test-WSMan CLIENT01` |
-| Ask a PC for its serial | `Get-CimInstance Win32_BIOS -ComputerName CLIENT01 \| Select SerialNumber` |
-| Copy code to DC01 | `robocopy "\\vmware-host\Shared Folders\ait" C:\Tools\Inventory /MIR /XD .git screenshots` |
+| Task                      | Command                                                                                                                                                                                                                                                                                                                     |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack status / logs       | `docker compose ps` · `docker compose logs -f app`                                                                                                                                                                                                                                                                          |
+| Stop (keeps data)         | `docker compose stop` or `docker compose down`                                                                                                                                                                                                                                                                              |
+| ⚠️ Wipe all Snipe-IT data | `docker compose down -v` (**deletes the database; only to start over on purpose**)                                                                                                                                                                                                                                          |
+| Back up the database      | `docker compose exec db sh -c 'mariadb-dump -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction snipeit > /tmp/snipeit-backup.sql'` then `docker compose cp db:/tmp/snipeit-backup.sql .\snipeit-backup.sql` (dump inside the container, then copy it out, so PowerShell doesn't re-encode it; `*.sql` is ignored by Git) |
+| Test WinRM                | `Test-WSMan CLIENT01`                                                                                                                                                                                                                                                                                                       |
+| Ask a PC for its serial   | `Get-CimInstance Win32_BIOS -ComputerName CLIENT01 \| Select SerialNumber`                                                                                                                                                                                                                                                  |
+| Copy code to DC01         | `robocopy "\\vmware-host\Shared Folders\ait" C:\Tools\Inventory /MIR /XD .git screenshots`                                                                                                                                                                                                                                  |
